@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - patched
+  pull_request:
+    branches:
+      - patched
   schedule:
     - cron: '47 2 * * *'
 
@@ -20,7 +23,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: patched
+          ref: ${{ github.event.pull_request.head.sha || 'patched' }}
 
       - name: Install Hugo
         uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
@@ -41,6 +44,7 @@ jobs:
           cp -r exampleSite/resources resources
 
       - name: Commit Back Changes
+        if: github.event_name != 'pull_request'
         uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
         with:
           branch: patched
